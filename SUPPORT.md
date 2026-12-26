@@ -1,21 +1,40 @@
-# OpenRec Support
+# Get help with OpenRec
 
-Use the repository that owns the failing behavior:
+You can ask in English or Chinese. Start with the [welcome discussion](https://github.com/orgs/open-rec/discussions/13)
+and the [quick start](https://github.com/open-rec/openrec#quick-start).
 
-- `example`: installation, distribution compatibility, standalone/cluster startup, and failures
-  involving multiple components;
-- `rec-server`: recommendation/push APIs and online DAG behavior;
-- `rec-console`: UI, operations, releases, analytics, and Airflow integration;
-- `rec-algorithm`: offline jobs and algorithm output;
-- `rank-engine`: model training/loading/inference;
-- `data-processor`: Kafka, Redis, HBase, and Hive projections;
-- `bigdata-platform`: infrastructure containers and monitoring;
-- `sdk`: client behavior.
+| What do you want to do? | Where to go |
+|---|---|
+| Ask about installation, integration or unexpected results | [Q&A](https://github.com/open-rec/openrec/discussions/categories/q-a) |
+| Discuss a possible change or trade-off | [Ideas](https://github.com/open-rec/openrec/discussions/categories/ideas) |
+| Share a demo, experiment or deployment | [Show and tell](https://github.com/open-rec/openrec/discussions/categories/show-and-tell) |
+| Report a reproducible defect | Choose the affected repository below |
+| Report a suspected vulnerability | Follow the [private reporting instructions](SECURITY.md) |
 
-Open a GitHub issue for reproducible defects and feature proposals. Use GitHub Discussions, when
-enabled, for design questions and general usage help. Security vulnerabilities must be reported
-privately according to `SECURITY.md`.
+## Report a bug
 
-For troubleshooting, include sanitized versions, mode, commands, health output, and relevant logs.
-Maintainers cannot diagnose screenshots of partial errors, unspecified component versions, or logs
-containing secrets and private customer data.
+If you are unsure which component is responsible, open one
+[distribution issue](https://github.com/open-rec/openrec/issues/new/choose).
+For problems spanning services, list the affected components and link related work there.
+
+| Symptom | Issue tracker |
+|---|---|
+| Setup, deployment, sample data or version compatibility | [openrec](https://github.com/open-rec/openrec/issues) |
+| Recommendations, push requests or graph execution | [rec-server](https://github.com/open-rec/rec-server/issues) |
+| Console UI, workflows, publication or rollback | [rec-console](https://github.com/open-rec/rec-console/issues) |
+| Offline retrieval, features or training | [rec-algorithm](https://github.com/open-rec/rec-algorithm/issues) |
+| Model loading, scoring or inference | [rank-engine](https://github.com/open-rec/rank-engine/issues) |
+| Kafka ingestion, projections or streaming features | [data-processor](https://github.com/open-rec/data-processor/issues) |
+| Docker services, storage or observability | [bigdata-platform](https://github.com/open-rec/bigdata-platform/issues) |
+| Java, Go or Python client behavior | [sdk](https://github.com/open-rec/sdk/issues) |
+| Catalog, artifact hashes or sample models | [model](https://github.com/open-rec/model/issues) |
+| Dataset adapters, baselines or evaluation | [experiments](https://github.com/open-rec/experiments/issues) |
+
+## Help others reproduce the problem
+
+Include the release or commit, deployment mode, operating system, relevant tool versions,
+smallest failing command and expected result. For startup problems, include the first error
+and the output from `curl -sS http://127.0.0.1:13579/ready` if rec-server is reachable.
+
+Remove credentials, identifying data, private URLs and internal hostnames. Share a short
+sanitized excerpt. Browser traces, request journals and complete logs may contain private data.

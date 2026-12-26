@@ -20,8 +20,11 @@ sustained disruption are not acceptable in project spaces or when representing O
 
 ## Enforcement
 
-Report conduct concerns privately to the organization maintainers through the contact method listed
-on the OpenRec organization profile. Maintainers may edit or remove content, issue warnings,
+Report conduct concerns privately to the organization maintainers. If you need a contact,
+you can request a private channel in [General](https://github.com/open-rec/openrec/discussions/categories/general).
+Keep names, identifying details and the report itself private.
+
+Maintainers may edit or remove content, issue warnings,
 temporarily restrict participation, or permanently ban participants. Reports will be handled with
 appropriate confidentiality and conflicts of interest will be avoided where possible.
 

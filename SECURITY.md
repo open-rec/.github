@@ -2,10 +2,11 @@
 
 ## Reporting a vulnerability
 
-Do not open a public issue for a suspected vulnerability. Use GitHub's private vulnerability
-reporting feature on the affected OpenRec repository. If the affected repository does not expose
-private reporting, contact the organization maintainers privately through the contact method listed
-on the OpenRec organization profile.
+Keep suspected vulnerabilities out of public issues and discussions. Use **Report a vulnerability**
+in the affected repository's Security tab where available. If no private channel is listed,
+ask a maintainer in [General](https://github.com/open-rec/openrec/discussions/categories/general)
+for a private contact method. Share only the request for a contact method in public.
+Send technical details through the private channel.
 
 Include the affected component and version, impact, prerequisites, reproduction steps, and any
 suggested mitigation. Do not access data that is not yours, disrupt shared services, or publish the
@@ -16,9 +17,11 @@ fixes across affected repositories, and publish an advisory when users can take 
 
 ## Supported versions
 
-OpenRec 0.1.x is the initial supported source-release line. Report issues against the exact
-distribution manifest and component commits; arbitrary component combinations are not validated.
-Future releases will document changes to supported lines and migration requirements.
+OpenRec 0.1.x was the initial supported source-release line. For any version, include the
+[distribution release](https://github.com/open-rec/openrec/releases), component
+commit and deployment mode. The distribution manifest identifies the exact combination of
+components tested together. Please flag any overrides or custom builds. Changes to support
+and migration requirements are documented with releases.
 
 ## Deployment responsibility
 
