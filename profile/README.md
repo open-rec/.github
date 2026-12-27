@@ -14,7 +14,7 @@ Start with an empty directory on a development host. You need Git, Bash, Docker 
 JDK 21, Maven 3.9+, Python 3, curl and rsync. The default demo runs on CPU.
 
 ```bash
-git clone --branch v0.2.1 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
+git clone --branch v0.2.2 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
 ./standalone/start.sh
@@ -44,7 +44,7 @@ Keep sample credentials and development ports on a trusted network.
 
 [Deployment diagrams](https://github.com/open-rec/.github/blob/master/profile/architecture.md) ·
 [API and SDKs](https://github.com/open-rec/sdk#api-mapping) ·
-[v0.2.1 validation results](https://github.com/open-rec/openrec/blob/v0.2.1/release/VALIDATION.md)
+[v0.2.2 validation results](https://github.com/open-rec/openrec/blob/v0.2.2/release/VALIDATION.md)
 
 <details>
 <summary><strong>Explore the console in five screenshots</strong></summary>
@@ -63,6 +63,19 @@ Inspect parallel retrieval paths, adjust filters, and see where the ranking serv
 
 </details>
 
+## Benchmarks and regression tests in v0.2.2
+
+The [benchmark report](https://github.com/open-rec/openrec/blob/v0.2.2/benchmark/results/v0.2.2/README.md)
+compares v0.2.1 with v0.2.2 development builds on a shared host. Valid throughput
+rose from 265.52 to 419.12 requests/s at 24 Standalone clients and from 129.30 to
+265.91 at 16 Cluster clients. Compare within each mode because Cluster adds online
+model scoring. The report includes failures at high concurrency and repeat runs.
+
+Use [Benchmark](https://github.com/open-rec/openrec/tree/v0.2.2/benchmark) to find
+the throughput limit on a disposable deployment or [Autotest](https://github.com/open-rec/openrec/tree/v0.2.2/autotest)
+to check API and lifecycle behavior. Before first startup, optionally run
+`python3 model/bundle.py download` after component checkout to use the sample CPU models.
+
 ## Find the code
 
 | I want to… | Start here |
@@ -70,7 +83,7 @@ Inspect parallel retrieval paths, adjust filters, and see where the ranking serv
 | Install OpenRec or reproduce a release | [openrec](https://github.com/open-rec/openrec) · [bigdata-platform](https://github.com/open-rec/bigdata-platform) |
 | Integrate an application | [Java, Go and Python SDKs](https://github.com/open-rec/sdk) · [HTTP API](https://github.com/open-rec/rec-server#api) |
 | Change candidate retrieval, filtering or scoring | [rec-server](https://github.com/open-rec/rec-server) · [rank-engine](https://github.com/open-rec/rank-engine) |
-| Build features and train models | [data-processor](https://github.com/open-rec/data-processor) · [rec-algorithm](https://github.com/open-rec/rec-algorithm) · [model](https://github.com/open-rec/model) |
+| Build features and train models | [data-processor](https://github.com/open-rec/data-processor) · [rec-algorithm](https://github.com/open-rec/rec-algorithm) · [model](https://github.com/open-rec/openrec/tree/v0.2.2/model) |
 | Operate the system | [rec-console](https://github.com/open-rec/rec-console) |
 | Reproduce offline research | [experiments](https://github.com/open-rec/experiments) |
 

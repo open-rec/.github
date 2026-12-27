@@ -9,13 +9,13 @@ OpenRec 支持物品推荐和用户推荐。你可以先在一台机器上跑通
 准备一个空目录和一台开发机，安装 Git、Bash、Docker 及 Compose 插件、JDK 21、Maven 3.9+、Python 3、curl 和 rsync。默认示例使用 CPU。
 
 ```bash
-git clone --branch v0.2.1 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
+git clone --branch v0.2.2 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
 ./standalone/start.sh
 ```
 
-脚本会按 v0.2.1 版本清单拉取组件，导入 10,000 名用户、10,000 个物品和 143,488 条行为记录，发起真实推荐请求检查服务是否就绪。
+脚本会按 v0.2.2 版本清单拉取组件，导入 10,000 名用户、10,000 个物品和 143,488 条行为记录，发起真实推荐请求检查服务是否就绪。
 
 1. 打开 [Web Demo](http://127.0.0.1:12345)，选择用户，点开一部电影，再刷新推荐列表。
 2. 在[控制台](http://127.0.0.1:8095)查看服务图，追踪候选如何经过召回、过滤、合并和后处理。
@@ -35,13 +35,19 @@ cd openrec-workspace/openrec
 
 两种模式共用应用接口。集群 Compose 配置用于集成验证。请将示例凭据及端口限制在可信开发网络内。
 
-[部署架构图](architecture.md) · [v0.2.1 验证记录](https://github.com/open-rec/openrec/blob/v0.2.1/release/VALIDATION.md)
+[部署架构图](architecture.md) · [v0.2.2 验证记录](https://github.com/open-rec/openrec/blob/v0.2.2/release/VALIDATION.md)
+
+## v0.2.2 压测与回归测试
+
+[压测报告](https://github.com/open-rec/openrec/blob/v0.2.2/benchmark/results/v0.2.2/README.md)按模式对比 v0.2.1 和 v0.2.2 开发版本。在同一台共享主机上，单机模式 24 并发的有效 QPS 从 265.52 提升到 419.12，集群模式 16 并发从 129.30 提升到 265.91。集群请求包含在线模型打分。报告保留了高并发下的失败记录和复测结果。
+
+启动隔离的示例环境后，可以运行 [Benchmark](https://github.com/open-rec/openrec/tree/v0.2.2/benchmark) 查找吞吐瓶颈，或运行 [Autotest](https://github.com/open-rec/openrec/tree/v0.2.2/autotest) 验证接口与业务流程。模型工具和特征目录现已随发行版提供，首次启动前可以用 `python3 model/bundle.py download` 下载预训练样例模型。
 
 ## 找到相关代码
 
 - 部署与基础设施可从 [openrec](https://github.com/open-rec/openrec) 和 [bigdata-platform](https://github.com/open-rec/bigdata-platform) 开始。
 - 在线请求经过 [rec-server](https://github.com/open-rec/rec-server) 的服务图，集群模式调用 [rank-engine](https://github.com/open-rec/rank-engine) 打分。
-- [data-processor](https://github.com/open-rec/data-processor) 处理实时数据，[rec-algorithm](https://github.com/open-rec/rec-algorithm) 负责离线计算与训练，[model](https://github.com/open-rec/model) 管理样例产物和特征目录。
+- [data-processor](https://github.com/open-rec/data-processor) 处理实时数据，[rec-algorithm](https://github.com/open-rec/rec-algorithm) 负责离线计算与训练，[model](https://github.com/open-rec/openrec/tree/v0.2.2/model) 管理样例产物和特征目录。
 - [rec-console](https://github.com/open-rec/rec-console) 提供运维界面。[experiments](https://github.com/open-rec/experiments) 提供离线研究和复现实验。
 
 ## 参与社区

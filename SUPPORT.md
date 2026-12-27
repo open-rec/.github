@@ -27,7 +27,7 @@ For problems spanning services, list the affected components and link related wo
 | Kafka ingestion, projections or streaming features | [data-processor](https://github.com/open-rec/data-processor/issues) |
 | Docker services, storage or observability | [bigdata-platform](https://github.com/open-rec/bigdata-platform/issues) |
 | Java, Go or Python client behavior | [sdk](https://github.com/open-rec/sdk/issues) |
-| Catalog, artifact hashes or sample models | [model](https://github.com/open-rec/model/issues) |
+| Catalog, sample models, benchmarks or regression suites | [openrec](https://github.com/open-rec/openrec/issues) |
 | Dataset adapters, baselines or evaluation | [experiments](https://github.com/open-rec/experiments/issues) |
 
 ## Help others reproduce the problem
