@@ -42,7 +42,8 @@ flowchart LR
 - `rec-server` writes pushed data directly to Redis.
 - `rec-algorithm` local mode turns entity and event data into recall datasets. The loader imports
   source entities and behavior into Redis and recall datasets into Elasticsearch.
-- Hot, new, i2i, and embedding recall data are queried from Elasticsearch.
+- Hot, New, i2i and embedding recall read Elasticsearch snapshots. An eligible new item
+  enters New on the next snapshot refresh. Standalone has no Kafka consumer.
 - Redis retains online entities, behavior, blacklist, and exposure-filter state.
 - `rec-console` provides monitoring, entity diagnostics, and Serving Graph management. Recall-index
   management, offline DAG, data analysis, Airflow automation, and Rank Model remain visible but are
@@ -85,7 +86,7 @@ flowchart TB
     subgraph Streaming[Real-time ingestion and feature path]
         direction TB
         Kafka[(Kafka)]
-        Kafka --> Processor[Spark data-processor]
+        Kafka --> Processor[Spark or Flink data-processor]
     end
 
     subgraph Storage[Serving and analytical storage]
@@ -118,8 +119,9 @@ flowchart TB
     RecServer -->|push API| Kafka
 
     RecallDAG -->|online state| Redis
-    RecallDAG -->|active recall aliases| ES
+    RecallDAG -->|active aliases and live New updates| ES
     Processor -->|serving projection| Redis
+    Processor -->|live New updates| ES
     Processor -->|unaltered entities| HBase
     Processor -->|daily partitions| Hive
 
@@ -129,7 +131,7 @@ flowchart TB
     Console -->|create · validate · switch · retain · rollback| ES
     Console <-->|DAG control · config · run state| Airflow
     Console -->|business analytics| Runner
-    Console -->|entity diagnostics · Serving Graph| RecServer
+    Console -->|entity diagnostics · board previews · Serving Graph| RecServer
     Console -->|activate · rollback model| Rank
     Models -->|load active version| Rank
 
@@ -160,8 +162,10 @@ sequenceDiagram
     C->>E: Retain active and rollback versions
 ```
 
-- Kafka and the Spark data-processor decouple online pushes from Redis projections, HBase raw
-  entity retention, and immutable Hive/HDFS daily partitions.
+- The Spark or Flink data-processor consumes Kafka mutations and updates Redis, HBase
+  and Hive/HDFS partitions. It also projects live item changes into Elasticsearch.
+  New merges the published snapshot and live changes, honoring deletions and expiry.
+  Rolling back the snapshot leaves the live index in place.
 - Airflow owns bootstrap, recall, rank-training, and rollback orchestration without managing Docker
   containers. The rec-algorithm runner turns those requests into Spark submissions.
 - Spark reads cumulative Hive partitions for hot/new/i2i recall, rank training and evaluation, and
