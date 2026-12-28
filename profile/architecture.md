@@ -46,7 +46,7 @@ flowchart LR
   enters New on the next snapshot refresh. Standalone has no Kafka consumer.
 - Redis retains online entities, behavior, blacklist, and exposure-filter state.
 - `rec-console` provides monitoring, entity diagnostics, and Serving Graph management. Recall-index
-  management, offline DAG, data analysis, Airflow automation, and Rank Model remain visible but are
+  management, data analysis, Airflow automation and Rank Model remain visible but are
   disabled as cluster-only modules.
 - Prometheus collects rec-server metrics and Grafana provides the dashboard embedded by rec-console.
 - Ranking runs in bypass mode; `rank-engine` is not required.
@@ -168,6 +168,8 @@ sequenceDiagram
   Rolling back the snapshot leaves the live index in place.
 - Airflow owns bootstrap, recall, rank-training, and rollback orchestration without managing Docker
   containers. The rec-algorithm runner turns those requests into Spark submissions.
+  The DAGs and console share a [workflow catalog](https://github.com/open-rec/openrec/blob/v0.2.4/cluster/airflow/README.md#workflow-catalog).
+  The console keeps independent publication histories for daily item and user recall.
 - Spark reads cumulative Hive partitions for hot/new/i2i recall, rank training and evaluation, and
   on-demand business analytics.
 - `rec-console` manages Airflow, recall-index releases, model activation and rollback, Serving Graph,

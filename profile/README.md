@@ -14,7 +14,7 @@ Start with an empty directory on a development host. You need Git, Bash, Docker 
 JDK 21, Maven 3.9+, Python 3, curl and rsync. The default demo runs on CPU.
 
 ```bash
-git clone --branch v0.2.3 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
+git clone --branch v0.2.4 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
 ./standalone/start.sh
@@ -44,10 +44,15 @@ Keep sample credentials and development ports on a trusted network.
 
 [Deployment diagrams](https://github.com/open-rec/.github/blob/master/profile/architecture.md) ·
 [API and SDKs](https://github.com/open-rec/sdk#api-mapping) ·
-[v0.2.3 validation results](https://github.com/open-rec/openrec/blob/v0.2.3/release/VALIDATION.md)
+[v0.2.4 validation results](https://github.com/open-rec/openrec/blob/v0.2.4/release/VALIDATION.md)
+
+In [v0.2.4](https://github.com/open-rec/openrec/releases/tag/v0.2.4), open **Airflow 自动化**
+in the Cluster console to configure daily recall, inspect dependencies, run a
+workflow and follow its task logs. Both startup modes check for port conflicts
+before preparing models.
 
 <details>
-<summary><strong>Explore the console in five screenshots</strong></summary>
+<summary><strong>Explore the console in five screenshots from an earlier version</strong></summary>
 
 ### Edit the serving graph
 
@@ -65,7 +70,7 @@ Inspect parallel retrieval paths, adjust filters, and see where the ranking serv
 
 ## Evaluate the complete recommendation in v0.2.3
 
-[Evaluation](https://github.com/open-rec/openrec/tree/v0.2.3/evaluation) replays
+[Evaluation](https://github.com/open-rec/openrec/tree/v0.2.4/evaluation) replays
 KuaiRand-1K and EB-NeRD through the serving graph. Compare For you, Popular and
 New arrivals using held-out clicks, coverage and diversity. The
 [ranking study](https://github.com/open-rec/openrec/blob/v0.2.3/evaluation/results/v0.2.3-dev/strategies/README.md)
@@ -81,8 +86,8 @@ Cluster. Compare within each mode because Cluster adds online scoring. See the
 [burst retest](https://github.com/open-rec/openrec/blob/v0.2.3/benchmark/results/v0.2.3/burst/stability/README.md)
 for startup costs, tail latency and results after the warmup fixes.
 
-Use [Benchmark](https://github.com/open-rec/openrec/tree/v0.2.3/benchmark) to find
-the throughput limit on a disposable deployment or [Autotest](https://github.com/open-rec/openrec/tree/v0.2.3/autotest)
+Use [Benchmark](https://github.com/open-rec/openrec/tree/v0.2.4/benchmark) to find
+the throughput limit on a disposable deployment or [Autotest](https://github.com/open-rec/openrec/tree/v0.2.4/autotest)
 to check API and lifecycle behavior. Before first startup, optionally run
 `python3 model/bundle.py download` after component checkout to use the sample CPU models.
 
@@ -93,7 +98,7 @@ to check API and lifecycle behavior. Before first startup, optionally run
 | Install OpenRec or reproduce a release | [openrec](https://github.com/open-rec/openrec) · [bigdata-platform](https://github.com/open-rec/bigdata-platform) |
 | Integrate an application | [Java, Go and Python SDKs](https://github.com/open-rec/sdk) · [HTTP API](https://github.com/open-rec/rec-server#api) |
 | Change candidate retrieval, filtering or scoring | [rec-server](https://github.com/open-rec/rec-server) · [rank-engine](https://github.com/open-rec/rank-engine) |
-| Build features and train models | [data-processor](https://github.com/open-rec/data-processor) · [rec-algorithm](https://github.com/open-rec/rec-algorithm) · [model](https://github.com/open-rec/openrec/tree/v0.2.3/model) |
+| Build features and train models | [data-processor](https://github.com/open-rec/data-processor) · [rec-algorithm](https://github.com/open-rec/rec-algorithm) · [model](https://github.com/open-rec/openrec/tree/v0.2.4/model) |
 | Operate the system | [rec-console](https://github.com/open-rec/rec-console) |
 | Reproduce offline research | [experiments](https://github.com/open-rec/experiments) |
 
