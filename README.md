@@ -17,13 +17,4 @@ OpenRec is an open-source recommendation system for items and users. Start with 
 | Submit a change | [Contribution guide](CONTRIBUTING.md) · [Pull request template](PULL_REQUEST_TEMPLATE.md) |
 | Report a vulnerability or conduct concern | [Security policy](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) |
 
-## Where to edit the community pages
-
-The [organization homepage](https://github.com/open-rec) comes from
-[`profile/README.md`](profile/README.md). Keep its [Chinese edition](profile/README.zh-CN.md)
-and the [distribution quick start](https://github.com/open-rec/openrec#quick-start) aligned
-with the same public release.
-
-This repository holds the [shared issue forms](.github/ISSUE_TEMPLATE).
-The [discussion forms](https://github.com/open-rec/openrec/tree/master/.github/DISCUSSION_TEMPLATE)
-live in the distribution repository that hosts OpenRec Discussions.
+[English tour](docs/tour.md) · [中文导览](docs/tour.zh-CN.md) · [Maintain the organization homepage](docs/maintainers.md)

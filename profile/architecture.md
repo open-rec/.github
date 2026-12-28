@@ -35,7 +35,7 @@ flowchart LR
     Algorithm --> Dataset[Recall datasets]
     Dataset --> ES
 
-    Console -->|entity diagnostics · Serving Graph| API
+    Console -->|entity diagnostics · A/B experiments and serving graphs| API
     Console -->|embedded monitoring dashboard| Grafana
 ```
 
@@ -45,7 +45,7 @@ flowchart LR
 - Hot, New, i2i and embedding recall read Elasticsearch snapshots. An eligible new item
   enters New on the next snapshot refresh. Standalone has no Kafka consumer.
 - Redis retains online entities, behavior, blacklist, and exposure-filter state.
-- `rec-console` provides monitoring, entity diagnostics, and Serving Graph management. Recall-index
+- `rec-console` provides monitoring, entity diagnostics, and A/B experiments and serving graphs management. Recall-index
   management, data analysis, Airflow automation and Rank Model remain visible but are
   disabled as cluster-only modules.
 - Prometheus collects rec-server metrics and Grafana provides the dashboard embedded by rec-console.
@@ -93,7 +93,7 @@ flowchart TB
         direction TB
         Redis[(Redis<br/>features · behavior · filters)]
         HBase[(HBase<br/>raw entity archive)]
-        Hive[(Hive on HDFS<br/>partitioned entities and events)]
+        Hive[(Hive on HDFS<br/>entities, events and experiment history)]
         ES[(Elasticsearch<br/>versioned recall indexes)]
         Models[(Versioned model artifacts)]
     end
@@ -131,7 +131,7 @@ flowchart TB
     Console -->|create · validate · switch · retain · rollback| ES
     Console <-->|DAG control · config · run state| Airflow
     Console -->|business analytics| Runner
-    Console -->|entity diagnostics · board previews · Serving Graph| RecServer
+    Console -->|entity diagnostics · board previews · A/B experiments and serving graphs| RecServer
     Console -->|activate · rollback model| Rank
     Models -->|load active version| Rank
 
@@ -168,11 +168,11 @@ sequenceDiagram
   Rolling back the snapshot leaves the live index in place.
 - Airflow owns bootstrap, recall, rank-training, and rollback orchestration without managing Docker
   containers. The rec-algorithm runner turns those requests into Spark submissions.
-  The DAGs and console share a [workflow catalog](https://github.com/open-rec/openrec/blob/v0.2.4/cluster/airflow/README.md#workflow-catalog).
+  The DAGs and console share a [workflow catalog](https://github.com/open-rec/openrec/blob/master/cluster/airflow/README.md#workflow-catalog).
   The console keeps independent publication histories for daily item and user recall.
 - Spark reads cumulative Hive partitions for hot/new/i2i recall, rank training and evaluation, and
   on-demand business analytics.
-- `rec-console` manages Airflow, recall-index releases, model activation and rollback, Serving Graph,
+- `rec-console` manages Airflow, recall-index releases, model activation and rollback, A/B experiments and serving graphs,
   entity diagnostics, analytics, and the embedded monitoring dashboard.
 - `rank-engine` loads only evaluated model artifacts activated through rec-console.
 - Prometheus collects rec-server API metrics and Grafana supplies the console monitoring dashboard.
