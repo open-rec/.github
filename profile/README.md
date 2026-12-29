@@ -15,15 +15,15 @@ JDK 21, Maven 3.9+, Python 3, curl and rsync. The default demo runs on CPU.
 
 <!-- openrec:release -->
 ```bash
-git clone --branch v0.2.5 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
+git clone --branch v0.2.6 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
 ./standalone/start.sh
 ```
 
-**[v0.2.5](https://github.com/open-rec/openrec/releases/tag/v0.2.5)** · [Validation](https://github.com/open-rec/openrec/blob/v0.2.5/release/VALIDATION.md)
+**[v0.2.6](https://github.com/open-rec/openrec/releases/tag/v0.2.6)** · [Validation](https://github.com/open-rec/openrec/blob/v0.2.6/release/VALIDATION.md)
 
-Run an online A/B test with two versioned serving graphs. Preview either group in the Web Demo, then compare attributed exposures and clicks in the console.
+Restore serving graphs and A/B experiments after a restart. Cluster can run two replicas of each application and replay pending experiment records when Kafka recovers.
 <!-- /openrec:release -->
 
 Open [Web Demo](http://127.0.0.1:12345), select a user, open a movie and refresh the recommendation

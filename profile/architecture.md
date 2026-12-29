@@ -2,6 +2,7 @@
 
 [Project overview](README.md) · [Component contracts](https://github.com/open-rec/openrec/blob/master/docs/architecture.md)
 
+Use matching component versions for the application recovery features introduced in v0.2.6.
 The diagrams follow a request from the client through the serving graph and show how data reaches
 each store. Run the commands from the workspace directory that contains the `openrec/` checkout.
 Use a separate environment for each mode.
@@ -13,39 +14,35 @@ development, algorithm verification, and integration testing on one machine.
 
 ```mermaid
 flowchart LR
-    User[User or application] --> Web[Web Demo or SDK]
-    Web --> API[rec-server<br/>standalone profile]
-
-    subgraph Storage[bigdata-platform standalone]
-        Redis[(Redis<br/>entities · events · exposure filters)]
-        ES[(Elasticsearch<br/>recall and vector indexes)]
-        Prometheus[(Prometheus)]
-        Grafana[Grafana]
+    App["Web Demo · SDK"] -->|recommend · push| API
+    subgraph Local["Standalone · one instance per service"]
+      API["rec-server · 13579<br/>Item and user DAGs"]
+      Console["rec-console · 8095<br/>Experiments and diagnostics"]
+      Console -->|publish| API
+      Console --- Meta[("SQLite<br/>Console metadata")]
+      API --- State[("SQLite<br/>Runtime snapshots")]
     end
-
-    Operator[Operator] --> Console[rec-console<br/>standalone mode]
-
-    API <-->|entities · behavior · filters| Redis
-    API -->|recall · vector queries| ES
-    API -->|recommendations| Web
-    Prometheus -->|scrape API metrics| API
-    Grafana -->|query metrics| Prometheus
-    Source[Entity and event data] --> Algorithm[rec-algorithm<br/>local mode]
-    Source -->|online entities and behavior| Redis
-    Algorithm --> Dataset[Recall datasets]
-    Dataset --> ES
-
-    Console -->|entity diagnostics · A/B experiments and serving graphs| API
-    Console -->|embedded monitoring dashboard| Grafana
+    API <-->|entities · behavior · filters| Redis[(Redis)]
+    API -->|recall · Hot · New| ES[("Elasticsearch<br/>Published snapshots")]
+    Source["Sample or application data"] --> Loader["Local algorithms<br/>and import"]
+    Loader --> Redis
+    Loader --> ES
+    Monitor["Prometheus · Grafana"] -. metrics .-> API
+    classDef app fill:#dcf1ff,stroke:#267a9a,color:#133452
+    classDef state fill:#e2f5eb,stroke:#278565,color:#104532
+    class API,Console app
+    class Meta,State,Redis,ES state
 ```
 
+- The server and console recover from separate SQLite volumes. The server warms both DAGs
+  before admitting traffic. Diagnostic A/B observations live in memory until restart.
 - `rec-server` writes pushed data directly to Redis.
 - `rec-algorithm` local mode turns entity and event data into recall datasets. The loader imports
   source entities and behavior into Redis and recall datasets into Elasticsearch.
 - Hot, New, i2i and embedding recall read Elasticsearch snapshots. An eligible new item
   enters New on the next snapshot refresh. Standalone has no Kafka consumer.
 - Redis retains online entities, behavior, blacklist, and exposure-filter state.
-- `rec-console` provides monitoring, entity diagnostics, and A/B experiments and serving graphs management. Recall-index
+- `rec-console` provides monitoring, entity diagnostics, A/B experiments and serving graph management. Recall-index
   management, data analysis, Airflow automation and Rank Model remain visible but are
   disabled as cluster-only modules.
 - Prometheus collects rec-server metrics and Grafana provides the dashboard embedded by rec-console.
@@ -73,71 +70,41 @@ inference, observability, analytics, and control-plane operations.
 
 ```mermaid
 flowchart TB
-    Client[User · Web Demo · SDK] --> RecServer[rec-server<br/>cluster profile]
-    Operator[Operator] --> Console[rec-console<br/>cluster mode]
-
-    subgraph Online[Online recommendation path]
-        direction TB
-        RecallDAG[Serving DAG<br/>recall · filter · combine]
-        RecallDAG --> Rank[rank-engine<br/>model inference]
-        Rank --> Response[Ranked response]
-    end
-
-    subgraph Streaming[Real-time ingestion and feature path]
-        direction TB
-        Kafka[(Kafka)]
-        Kafka --> Processor[Spark or Flink data-processor]
-    end
-
-    subgraph Storage[Serving and analytical storage]
-        direction TB
-        Redis[(Redis<br/>features · behavior · filters)]
-        HBase[(HBase<br/>raw entity archive)]
-        Hive[(Hive on HDFS<br/>entities, events and experiment history)]
-        ES[(Elasticsearch<br/>versioned recall indexes)]
-        Models[(Versioned model artifacts)]
-    end
-
-    subgraph Offline[Scheduled and on-demand computation]
-        direction TB
-        Airflow[Airflow<br/>bootstrap · recall · rank DAGs]
-        Runner[rec-algorithm runner]
-        Spark[Spark cluster<br/>recall · rank · analytics jobs]
-        Airflow -->|submit jobs| Runner
-        Runner -->|spark-submit| Spark
-    end
-
-    subgraph Observability[Observability]
-        direction LR
-        Prometheus[(Prometheus)]
-        Grafana[Grafana]
-        Grafana -->|query metrics| Prometheus
-    end
-
-    RecServer -->|recommend request| RecallDAG
-    Response --> Client
-    RecServer -->|push API| Kafka
-
-    RecallDAG -->|online state| Redis
-    RecallDAG -->|active aliases and live New updates| ES
-    Processor -->|serving projection| Redis
-    Processor -->|live New updates| ES
-    Processor -->|unaltered entities| HBase
-    Processor -->|daily partitions| Hive
-
-    Hive <-->|cumulative training and analysis data| Spark
-    Spark -->|bulk-write staging index| ES
-    Spark -->|train · evaluate · retain| Models
-    Console -->|create · validate · switch · retain · rollback| ES
-    Console <-->|DAG control · config · run state| Airflow
-    Console -->|business analytics| Runner
-    Console -->|entity diagnostics · board previews · A/B experiments and serving graphs| RecServer
-    Console -->|activate · rollback model| Rank
-    Models -->|load active version| Rank
-
-    Prometheus -->|scrape API metrics| RecServer
-    Console -->|embedded dashboard| Grafana
+    Client["Web Demo · SDK"] -->|recommend · push| API["rec-server · 13579<br/>Local serving DAGs"]
+    Console["rec-console · 8095<br/>Releases and experiments"] -->|publish| API
+    Console --- PG[("PostgreSQL<br/>Control metadata and runtime revisions")]
+    API -. synchronize .-> PG
+    API -->|score| Rank["rank-engine · 8123"]
+    Rank --> Models[("Shared models<br/>Active revisions")]
+    Console -->|activate| Rank
+    API -->|retrieve| ES[("Elasticsearch<br/>Aliases and live New index")]
+    API -->|entities · filters| Redis[(Redis)]
+    Rank -->|features| Redis
+    API -->|mutations| Kafka[(Kafka)]
+    API --> Outbox[("Local SQLite<br/>Experiment outbox")]
+    Outbox -->|decisions · outcomes| Kafka
+    Kafka --> Stream["data-processor<br/>Spark streaming or Flink"]
+    Stream -->|features| Redis
+    Stream -->|item changes| ES
+    Stream --> History[("Hive · HDFS · HBase<br/>History and experiment facts")]
+    History --> Jobs["Spark jobs<br/>Recall · training · attribution"]
+    Scheduler["Airflow · algorithm runner"] -->|scheduled jobs| Jobs
+    Jobs -->|staging| ES
+    Jobs -->|artifacts| Models
+    Console -->|switch alias| ES
+    classDef app fill:#dcf1ff,stroke:#267a9a,color:#133452
+    classDef state fill:#e2f5eb,stroke:#278565,color:#104532
+    classDef job fill:#fff2d6,stroke:#bb8234,color:#6b4616
+    class API,Console,Rank app
+    class PG,Models,Redis,ES,Kafka,Outbox,History state
+    class Stream,Jobs,Scheduler job
 ```
+
+The default Cluster starts one instance of each application. A dedicated PostgreSQL
+database stores runtime revisions, publication history and experiment definitions.
+The serving path reads a verified local snapshot. Database polling and publication
+run outside the recommendation request. Each server persists pending experiment
+facts on its own volume before delivery to Kafka.
 
 The following sequence shows how a new index becomes active while requests continue to use the same alias.
 
@@ -178,7 +145,50 @@ sequenceDiagram
 - Prometheus collects rec-server API metrics and Grafana supplies the console monitoring dashboard.
 - The default recall retention policy keeps the active version plus one rollback version.
 
-Start the cluster and run its startup checks.
+### Optional application replicas
+
+```mermaid
+flowchart LR
+    Client["Demo · SDK · operators"] --> Gateway
+    Tasks["Airflow · algorithm runner"] --> Gateway
+    Gateway["HAProxy<br/>openrec-gateway"] -->|13579| Serving
+    Gateway -->|8095| Control
+    Gateway -->|8123| Inference
+    subgraph Serving["Recommendation"]
+      S1["rec-server"] --- O1[("Outbox 1")]
+      S2["rec-server-peer"] --- O2[("Outbox 2")]
+    end
+    subgraph Control["Management"]
+      C1["rec-console"]
+      C2["rec-console-peer"]
+    end
+    subgraph Inference["Ranking"]
+      R1["rank-engine"]
+      R2["rank-engine-peer"]
+    end
+    Control -->|metadata · locks| PG[("PostgreSQL")]
+    Serving -. revisions .-> PG
+    O1 --> K[(Kafka)]
+    O2 --> K
+    Inference --> M[("Shared models<br/>and active records")]
+    classDef app fill:#dcf1ff,stroke:#267a9a,color:#133452
+    classDef state fill:#e2f5eb,stroke:#278565,color:#104532
+    class S1,S2,C1,C2,R1,R2 app
+    class O1,O2,K,PG,M state
+```
+
+The three ports stay unchanged. The gateway checks recommendation readiness on
+`/ready`, keeps runtime operations on a primary with a backup via `/ready/runtime`,
+and balances scoring across healthy rank engines. Console and server calls to other
+replicated services also use the gateway. Each server replays its own outbox.
+Prometheus scrapes each server and ranker directly so one healthy replica cannot
+hide a failed peer. The example uses one Docker host, one ingress and one
+application database. Infrastructure redundancy remains a deployment decision.
+
+To enable this topology, run `OPENREC_HA=true ./openrec/cluster/start.sh` on a fresh deployment.
+See the [recovery guide](https://github.com/open-rec/openrec/blob/master/docs/reliability.md).
+
+Start the default cluster and run its startup checks.
 
 ```shell
 ./openrec/cluster/start.sh
