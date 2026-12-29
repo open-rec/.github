@@ -10,15 +10,15 @@ OpenRec 支持物品推荐和用户推荐。你可以先在一台机器上跑通
 
 <!-- openrec:release -->
 ```bash
-git clone --branch v0.2.5 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
+git clone --branch v0.2.6 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
 ./standalone/start.sh
 ```
 
-**[v0.2.5](https://github.com/open-rec/openrec/releases/tag/v0.2.5)** · [验证记录](https://github.com/open-rec/openrec/blob/v0.2.5/release/VALIDATION.md)
+**[v0.2.6](https://github.com/open-rec/openrec/releases/tag/v0.2.6)** · [验证记录](https://github.com/open-rec/openrec/blob/v0.2.6/release/VALIDATION.md)
 
-在「在线AB实验」中为两组流量绑定不同版本的推荐图，在 Web Demo 中独立预览，再回到控制台按实验修订对比真实曝光和点击。
+服务重启后可恢复推荐图和 A/B 实验。Cluster 可为推荐、排序和控制台分别启用双副本，并在 Kafka 恢复后补发积压的实验记录。
 <!-- /openrec:release -->
 
 1. 打开 [Web Demo](http://127.0.0.1:12345)，选择用户，点开一部电影，再刷新推荐列表。
