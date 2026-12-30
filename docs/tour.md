@@ -1,53 +1,72 @@
-# Explore OpenRec
+# Follow one recommendation through OpenRec
 
-[Organization homepage](../profile/README.md) · [中文导览](tour.zh-CN.md)
+[Home](../profile/README.md) · [中文导览](tour.zh-CN.md) · [Run the sample](https://github.com/open-rec/openrec#quick-start) · [Deployment diagrams](../profile/architecture.md)
 
-The example imports 10,000 users, 10,000 items and 143,488 events. These screenshots show an earlier console version.
+The sample has 10,000 users, 10,000 items and 143,488 events. The screenshots show
+the v0.2.7 interface using sample data. Try the first three steps in Standalone.
+Use Cluster for scheduled jobs, online scoring and reports built from event history.
 
-## Edit the serving graph
+## 1. Find out why a card appeared
 
-Inspect parallel retrieval paths, adjust filters, and see where the ranking service enters the graph.
+In the [Web Demo](http://127.0.0.1:12345), select `user_0` and `scene_0`.
+On **For you** (猜你喜欢), open **推荐解释** to see the retrieval channels and any
+ranking score. Open the item, explore related results and go back. The original
+list and scroll position are restored. On a phone, use **设置** to change the
+user and **行为** to inspect feedback.
 
-![Serving graph editor with node configuration](https://raw.githubusercontent.com/open-rec/.github/master/profile/images/ab_console.png)
+In [rec-console](http://127.0.0.1:8095), open **实体排查** to look up the same user,
+item or recent event. [Demo controls](https://github.com/open-rec/openrec/tree/master/web) · [Entity lookup](https://github.com/open-rec/rec-console/blob/master/docs/diagnostics.md)
 
-| Manage retrieval indexes | Schedule offline jobs |
+## 2. Try a second retrieval strategy
+
+Open **在线AB实验 → Runtime 方案 → 物品推荐**. The default graph already uses the
+same item-to-item component twice. Select `item_cf_i2i` and `content_i2i` in turn
+to compare their tables.
+
+![Item graph with two instances of the item-to-item component and the selected node's settings](../profile/images/ab_console.png)
+
+Create a separate Runtime from the default graph. Copy `content_i2i`, give the
+copy a unique node and channel name, and lower its candidate limit. Keep the
+existing table for this exercise. The editor offers compatible connections.
+Validate the draft on rec-server, publish it and enable the Runtime.
+[Graph editing guide](https://github.com/open-rec/rec-console/blob/master/docs/experiments.md)
+
+## 3. Check routing and attribution
+
+- In **实验管理**, start with the same Runtime in both groups for an A/A check.
+  Preview assignments in **路由与流量**. Random assignment applies to eligible
+  **For you** item requests. Popular, New arrivals and user recommendations stay outside the test.
+- Keep **跟随线上** selected in the demo. Let a card remain at least half visible
+  for a second, then click it. Selecting an explicit `ab_id` and group is a
+  read-only preview that leaves assignment, exposure and feedback unchanged.
+- Open **效果报表** and compute the report. Compare the share of assigned users
+  who clicked their first list, then inspect missing events, sample balance and P99.
+  Standalone keeps diagnostic observations in memory. In Cluster, allow time for
+  the decision and feedback streams to reach Hive.
+- Pause the A/A check, create a revision and set group B to the new Runtime.
+  Keep model and index versions stable while measuring the graph change.
+
+[Experiment walkthrough](https://github.com/open-rec/openrec/blob/master/docs/online-experiments.md) · [Send attributed feedback from an SDK](https://github.com/open-rec/sdk/blob/master/docs/api.md#online-experiments)
+
+## 4. Operate a Cluster
+
+| [Schedule retrieval](https://github.com/open-rec/rec-console/blob/master/docs/airflow.md) | [Publish an index](https://github.com/open-rec/rec-console/blob/master/docs/recall.md) |
 |---|---|
-| ![Recall indexes with active and rollback versions](https://raw.githubusercontent.com/open-rec/.github/master/profile/images/recall_console.png) | ![Airflow DAG configuration and task dependencies](https://raw.githubusercontent.com/open-rec/.github/master/profile/images/offline_console.png) |
-| **Train and publish models** | **Monitor recommendation traffic** |
-| ![Model evaluation and publication controls](https://raw.githubusercontent.com/open-rec/.github/master/profile/images/rank_console.png) | ![Grafana request rate and latency dashboards](https://raw.githubusercontent.com/open-rec/.github/master/profile/images/monitor_console.png) |
+| ![Airflow jobs and successful runs for daily item retrieval](../profile/images/offline_console.png) | ![Active and rollback versions of the Popular index](../profile/images/recall_console.png) |
+| Inspect item and user schedules, dependencies and task logs. | Check the document count and preview a list before switching back to a retained version. |
+| **[Train and deploy](https://github.com/open-rec/rec-console/blob/master/docs/models.md)** | **[Check service health](https://github.com/open-rec/rec-console/blob/master/docs/monitoring.md)** |
+| ![Item ranking training and feature selection](../profile/images/rank_console.png) | ![Prometheus targets, throughput and latency in Grafana](../profile/images/monitor_console.png) |
+| Choose an item or user target, select features and train LR, FM or LightGBM. Deployment is a separate action. | Inspect per-Runtime traffic and latency. In 数据分析, export daily business metrics by scene and UTC date. |
 
-## Evaluate the complete recommendation in v0.2.3
+## 5. Reproduce and measure a change
 
-[Evaluation](https://github.com/open-rec/openrec/tree/master/evaluation) replays
-KuaiRand-1K and EB-NeRD through the serving graph. Compare For you, Popular and
-New arrivals using held-out clicks, coverage and diversity. The
-[ranking study](https://github.com/open-rec/openrec/blob/v0.2.3/evaluation/results/v0.2.3-dev/strategies/README.md)
-shows how changing the model, retrieval mix and final list changes the trade-off.
+| Question | Tool |
+|---|---|
+| How does an algorithm perform on a public dataset? | [Experiments](https://github.com/open-rec/experiments) records dataset protocols and [reviewed results](https://github.com/open-rec/experiments/tree/master/results). |
+| Does the full serving graph improve the list? | [Evaluation](https://github.com/open-rec/openrec/tree/master/evaluation) replays held-out events for For you, Popular and New arrivals. Check quality, coverage and diversity together. |
+| Did the release change capacity? | [Benchmark](https://github.com/open-rec/openrec/tree/master/benchmark) increases concurrency toward saturation. Compare versions within each mode because Cluster also performs online scoring. |
+| Can the deployment recover? | [Autotest](https://github.com/open-rec/openrec/tree/master/autotest) exercises APIs, browser workflows and rollback. Run [fault injection](https://github.com/open-rec/openrec/blob/master/docs/reliability-acceptance.md) on disposable infrastructure. |
 
-Both deployments read Popular and New arrivals from Elasticsearch snapshots.
-Cluster also projects live item changes into New arrivals. Standalone needs no Kafka.
+**Historical results from v0.2.3** · [Ranking study](https://github.com/open-rec/openrec/blob/v0.2.3/evaluation/results/v0.2.3-dev/strategies/README.md) · [Throughput comparison](https://github.com/open-rec/openrec/blob/v0.2.3/benchmark/results/v0.2.3/README.md) · [Burst and warmup checks](https://github.com/open-rec/openrec/blob/v0.2.3/benchmark/results/v0.2.3/burst/stability/README.md)
 
-The [performance report](https://github.com/open-rec/openrec/blob/v0.2.3/benchmark/results/v0.2.3/README.md)
-compares v0.2.2 with v0.2.3 development builds at the same load. With 24 clients
-and 20 blocking threads, valid throughput rose 3.2% in Standalone and 5.4% in
-Cluster. Compare within each mode because Cluster adds online scoring. See the
-[burst retest](https://github.com/open-rec/openrec/blob/v0.2.3/benchmark/results/v0.2.3/burst/stability/README.md)
-for startup costs, tail latency and results after the warmup fixes.
-
-Use [Benchmark](https://github.com/open-rec/openrec/tree/master/benchmark) to find
-the throughput limit on a disposable deployment or [Autotest](https://github.com/open-rec/openrec/tree/master/autotest)
-to check API and lifecycle behavior. Before first startup, optionally run
-`python3 model/bundle.py download` after component checkout to use the sample CPU models.
-
-## Join the community
-
-[Introduce your project](https://github.com/orgs/open-rec/discussions/13), [ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a),
-[propose an idea](https://github.com/open-rec/openrec/discussions/categories/ideas) or
-[share a demo](https://github.com/open-rec/openrec/discussions/categories/show-and-tell).
-English and Chinese are welcome.
-
-[Report a bug](https://github.com/open-rec/.github/blob/master/SUPPORT.md) ·
-[Contribute](https://github.com/open-rec/.github/blob/master/CONTRIBUTING.md) ·
-[Code of conduct](https://github.com/open-rec/.github/blob/master/CODE_OF_CONDUCT.md) ·
-[Security](https://github.com/open-rec/.github/blob/master/SECURITY.md) ·
-[Apache 2.0](https://github.com/open-rec/openrec/blob/master/LICENSE)
+[Join the community](../README.md#get-involved) · [Introduce your project](https://github.com/orgs/open-rec/discussions/13)

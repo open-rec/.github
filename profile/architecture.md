@@ -2,10 +2,13 @@
 
 [Project overview](README.md) · [Component contracts](https://github.com/open-rec/openrec/blob/master/docs/architecture.md)
 
-Use matching component versions for the application recovery features introduced in v0.2.6.
-The diagrams follow a request from the client through the serving graph and show how data reaches
-each store. Run the commands from the workspace directory that contains the `openrec/` checkout.
-Use a separate environment for each mode.
+Both modes expose the same item and user APIs. Run commands from the distribution
+root after [checking out matching components](https://github.com/open-rec/openrec#quick-start).
+The `deploy/` commands below apply to v0.2.7 and later. On an older tag,
+follow its [deployment guide](https://github.com/open-rec/openrec/blob/master/docs/deployment.md).
+Use one mode at a time on a host. Stop the old checkout before switching versions.
+
+[Standalone](#standalone-architecture) · [Cluster](#cluster-architecture) · [Application replicas](#optional-application-replicas) · [Console tour](../docs/tour.md)
 
 ## Standalone architecture
 
@@ -43,30 +46,39 @@ flowchart LR
   enters New on the next snapshot refresh. Standalone has no Kafka consumer.
 - Redis retains online entities, behavior, blacklist, and exposure-filter state.
 - `rec-console` provides monitoring, entity diagnostics, A/B experiments and serving graph management. Recall-index
-  management, data analysis, Airflow automation and Rank Model remain visible but are
+  management, data analysis, Airflow automation and ranking models remain visible but are
   disabled as cluster-only modules.
 - Prometheus collects rec-server metrics and Grafana provides the dashboard embedded by rec-console.
 - Ranking runs in bypass mode; `rank-engine` is not required.
 - Kafka, distributed processing, and Airflow are not required.
 
-The internal recall, filtering, combination, and operation flow is defined by the configurable
-serving DAG in [rec-server](https://github.com/open-rec/rec-server) and is intentionally omitted
-from this deployment-level diagram.
-
 Start the standalone deployment.
 
 ```shell
-./openrec/standalone/start.sh
+./deploy/start.sh standalone
 ```
 
-See the [standalone guide](https://github.com/open-rec/openrec/tree/master/standalone) for
-prerequisites, endpoints, smoke verification, and troubleshooting.
+Open the [demo](http://127.0.0.1:12345) and [console](http://127.0.0.1:8095) on the host.
+Check [recommendation readiness](http://127.0.0.1:13579/ready) before sending traffic.
+Use `./deploy/stop.sh standalone --with-storage` to stop the applications and
+infrastructure while keeping the volumes. [Standalone data path](https://github.com/open-rec/openrec/blob/master/docs/architecture.md#standalone-data-path)
+
+## Serving graphs in both modes
+
+The console reads the [component catalog](https://github.com/open-rec/rec-console/blob/master/docs/api.md)
+from rec-server. A graph can use the same retrieval component several times with
+different tables, limits and channel names. Port contracts restrict dependencies.
+The server validates the graph before publication and warms it before use.
+Item and user recommendations have separate graphs and version histories.
+
+An [online experiment](https://github.com/open-rec/openrec/blob/master/docs/online-experiments.md)
+pins published item graphs for eligible For you traffic. A demo preview runs a chosen
+group without changing traffic assignment or writing feedback.
 
 ## Cluster architecture
 
-Cluster mode is the composition root for the complete recommendation lifecycle. It combines
-online serving, real-time ingestion, distributed offline computation, scheduled publishing, model
-inference, observability, analytics, and control-plane operations.
+Cluster adds two paths to the online graph. Streaming jobs apply incoming changes to
+serving data. Scheduled Spark jobs read history to build new indexes and models.
 
 ```mermaid
 flowchart TB
@@ -75,7 +87,8 @@ flowchart TB
     Console --- PG[("PostgreSQL<br/>Control metadata and runtime revisions")]
     API -. synchronize .-> PG
     API -->|score| Rank["rank-engine · 8123"]
-    Rank --> Models[("Shared models<br/>Active revisions")]
+    Rank -. model revisions .-> PG
+    Rank --> Models[("Model artifacts<br/>and feature files")]
     Console -->|activate| Rank
     API -->|retrieve| ES[("Elasticsearch<br/>Aliases and live New index")]
     API -->|entities · filters| Redis[(Redis)]
@@ -101,7 +114,9 @@ flowchart TB
 ```
 
 The default Cluster starts one instance of each application. A dedicated PostgreSQL
-database stores runtime revisions, publication history and experiment definitions.
+database stores graph and model revisions, publication history and experiment definitions.
+The [catalog and publication APIs](https://github.com/open-rec/rec-console/blob/master/docs/api.md)
+expose version history and pending operations.
 The serving path reads a verified local snapshot. Database polling and publication
 run outside the recommendation request. Each server persists pending experiment
 facts on its own volume before delivery to Kafka.
@@ -135,14 +150,17 @@ sequenceDiagram
   Rolling back the snapshot leaves the live index in place.
 - Airflow owns bootstrap, recall, rank-training, and rollback orchestration without managing Docker
   containers. The rec-algorithm runner turns those requests into Spark submissions.
-  The DAGs and console share a [workflow catalog](https://github.com/open-rec/openrec/blob/master/cluster/airflow/README.md#workflow-catalog).
+  The DAGs and [Airflow controls](https://github.com/open-rec/rec-console/blob/master/docs/airflow.md) share a workflow catalog.
   The console keeps independent publication histories for daily item and user recall.
 - Spark reads cumulative Hive partitions for hot/new/i2i recall, rank training and evaluation, and
   on-demand business analytics.
 - `rec-console` manages Airflow, recall-index releases, model activation and rollback, A/B experiments and serving graphs,
   entity diagnostics, analytics, and the embedded monitoring dashboard.
-- `rank-engine` loads only evaluated model artifacts activated through rec-console.
-- Prometheus collects rec-server API metrics and Grafana supplies the console monitoring dashboard.
+- [rank-engine](https://github.com/open-rec/rank-engine) scores candidate items or users.
+  It starts from configured defaults and synchronizes active model revisions through PostgreSQL.
+  Replicas also need access to the matching artifacts and feature files.
+- Prometheus scrapes service metrics. The embedded Grafana dashboard refreshes every
+  10 seconds over HTTP. See the [monitoring guide](https://github.com/open-rec/rec-console/blob/master/docs/monitoring.md).
 - The default recall retention policy keeps the active version plus one rollback version.
 
 ### Optional application replicas
@@ -170,7 +188,8 @@ flowchart LR
     Serving -. revisions .-> PG
     O1 --> K[(Kafka)]
     O2 --> K
-    Inference --> M[("Shared models<br/>and active records")]
+    Inference -. model revisions .-> PG
+    Inference --> M[("Model artifacts<br/>and feature files")]
     classDef app fill:#dcf1ff,stroke:#267a9a,color:#133452
     classDef state fill:#e2f5eb,stroke:#278565,color:#104532
     class S1,S2,C1,C2,R1,R2 app
@@ -185,13 +204,15 @@ Prometheus scrapes each server and ranker directly so one healthy replica cannot
 hide a failed peer. The example uses one Docker host, one ingress and one
 application database. Infrastructure redundancy remains a deployment decision.
 
-To enable this topology, run `OPENREC_HA=true ./openrec/cluster/start.sh` on a fresh deployment.
+To enable this topology, run `OPENREC_HA=true ./deploy/start.sh cluster` on a fresh deployment.
 See the [recovery guide](https://github.com/open-rec/openrec/blob/master/docs/reliability.md).
 
-Start the default cluster and run its startup checks.
+## Run the default Cluster
+
+Start the services and run the startup checks.
 
 ```shell
-./openrec/cluster/start.sh
+./deploy/start.sh cluster
 ```
 
 The following ports are published on the host.
@@ -206,5 +227,6 @@ The following ports are published on the host.
 | Spark | `http://<host>:8083` |
 | Flink | `http://<host>:8087` |
 
-See the [cluster guide](https://github.com/open-rec/openrec/tree/master/cluster) for the
-full startup sequence, service ownership, DAG behavior, and troubleshooting.
+Run `./deploy/stop.sh cluster` to stop the applications and infrastructure while
+retaining the volumes. Add `--keep-platform` to keep the infrastructure running.
+[Cluster data and control paths](https://github.com/open-rec/openrec/blob/master/docs/architecture.md#cluster-data-and-control-paths) · [Deployment guide](https://github.com/open-rec/openrec/blob/master/docs/deployment.md)
