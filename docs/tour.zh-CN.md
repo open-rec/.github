@@ -2,7 +2,7 @@
 
 [中文首页](../profile/README.zh-CN.md) · [English](tour.md) · [启动示例](https://github.com/open-rec/openrec#quick-start) · [部署架构](../profile/architecture.md)
 
-示例包含 10,000 名用户、10,000 个物品和 143,488 条行为记录。截图展示 v0.2.7 界面与示例数据。前三步可以在 Standalone 体验。定时任务、在线模型打分和基于历史事件的实验报表需要 Cluster。
+示例包含 10,000 名用户、10,000 个物品和 143,488 条行为记录。截图展示 v0.2.7 界面与示例数据。v0.2.8 提供[推荐解释动图](../profile/images/web-demo.gif)和[召回节点配置动图](../profile/images/serving-graph.gif)。前三步可以在 Standalone 体验。定时任务、在线模型打分和基于历史事件的实验报表需要 Cluster。
 
 ## 1. 这条推荐从哪里来
 
