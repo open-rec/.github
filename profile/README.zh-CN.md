@@ -17,7 +17,7 @@ Web Demo 和控制台可跟随浏览器语言，也可以手动切换中英文�
 
 ## 运行稳定版
 
-在 Linux x86-64 主机上准备空目录，安装 Docker Engine、Compose v2.20+、Bash、Python 3.10+、curl、GNU coreutils、tar 和 gzip。首次启动时会下载镜像，请先核对[主机要求](https://github.com/open-rec/openrec/blob/v0.2.8/docs/workspace.md)。
+在 Linux x86-64 主机上准备空目录，安装 Docker Engine、Compose v2.20+、Bash、Python 3.10+、curl、GNU coreutils、tar 和 gzip。Docker 会用工作区中的源码构建 OpenRec 服务，首次启动需要下载基础镜像和依赖。请先核对[主机要求](https://github.com/open-rec/openrec/blob/v0.2.8/docs/workspace.md)。
 
 <!-- openrec:release -->
 ```bash

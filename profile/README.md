@@ -20,7 +20,8 @@ The demo and console follow your browser language. Switch between English and Si
 Use an empty directory on Linux x86-64 with Docker Engine, Compose v2.20+,
 Bash, Python 3.10+, curl, GNU coreutils, tar and gzip. Check the
 [host requirements](https://github.com/open-rec/openrec/blob/v0.2.8/docs/workspace.md)
-before downloading the images.
+before starting. Docker builds OpenRec services from the included sources
+and downloads base images and dependencies on first use.
 
 <!-- openrec:release -->
 ```bash
