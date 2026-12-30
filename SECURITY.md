@@ -15,13 +15,12 @@ report before maintainers have coordinated a fix.
 Maintainers will acknowledge a complete report as soon as practical, validate its scope, coordinate
 fixes across affected repositories, and publish an advisory when users can take corrective action.
 
-## Supported versions
+## Identify the affected version
 
-OpenRec 0.1.x was the initial supported source-release line. For any version, include the
-[distribution release](https://github.com/open-rec/openrec/releases), component
-commit and deployment mode. The distribution manifest identifies the exact combination of
-components tested together. Please flag any overrides or custom builds. Changes to support
-and migration requirements are documented with releases.
+Include the [distribution release](https://github.com/open-rec/openrec/releases),
+component commit and deployment mode. Use `release/openrec.json` from the affected
+checkout to identify the tested component revisions. Note any overrides or custom
+builds. Consult that release's notes for migration requirements.
 
 ## Deployment responsibility
 

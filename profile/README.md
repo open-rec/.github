@@ -1,61 +1,67 @@
 # OpenRec
 
-**Build a recommender system you can inspect, from a user's first click to the next ranked list.**
+OpenRec is an open-source recommender system for **items and users**. Inspect the
+channels that retrieved a card, change the serving graph in the console, then
+measure how the new strategy affects clicks in an online A/B experiment.
 
-OpenRec serves item and user recommendations through one HTTP API. Run a movie demo on a
-single machine, inspect how the serving graph selects candidates, then add streaming updates,
-scheduled retrieval jobs and model scoring as your deployment grows.
+[Quick start](https://github.com/open-rec/openrec#quick-start) · [Product tour](../docs/tour.md) · [Architecture](architecture.md) · [Discussions](https://github.com/orgs/open-rec/discussions) · [简体中文](README.zh-CN.md)
 
-[Quick start](https://github.com/open-rec/openrec#quick-start) · [Releases](https://github.com/open-rec/openrec/releases) · [Discussions](https://github.com/orgs/open-rec/discussions) · [简体中文](https://github.com/open-rec/.github/blob/master/profile/README.zh-CN.md)
+<p align="center">
+  <a href="images/rec_web_demo.png"><img width="75%" src="images/rec_web_demo.png" alt="Desktop Web Demo with feedback counts, retrieval channels and item cards"></a>
+  <a href="images/rec_web_mobile.png"><img width="23%" src="images/rec_web_mobile.png" alt="Mobile Web Demo with recommendation, activity and settings tabs"></a>
+</p>
 
-## Try it on one machine
+[Web Demo](https://github.com/open-rec/openrec/tree/master/web) · The same Standalone list on desktop and phone, captured during v0.2.7 testing.
 
-Start with an empty directory on a development host. You need Git, Bash, Docker with Compose,
-JDK 21, Maven 3.9+, Python 3, curl and rsync. The default demo runs on CPU.
+## Run the stable release
+
+Start in an empty directory on Linux with Git, Bash, Docker Compose v2, JDK 21,
+Maven 3.9+, Python 3, curl and rsync. The sample runs on CPU.
 
 <!-- openrec:release -->
 ```bash
-git clone --branch v0.2.6 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
+git clone --branch v0.2.7 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
-./standalone/start.sh
+./deploy/start.sh standalone
 ```
 
-**[v0.2.6](https://github.com/open-rec/openrec/releases/tag/v0.2.6)** · [Validation](https://github.com/open-rec/openrec/blob/v0.2.6/release/VALIDATION.md)
+**[v0.2.7](https://github.com/open-rec/openrec/releases/tag/v0.2.7)** · [Validation](https://github.com/open-rec/openrec/blob/v0.2.7/release/VALIDATION.md)
 
-Restore serving graphs and A/B experiments after a restart. Cluster can run two replicas of each application and replay pending experiment records when Kafka recovers.
+Build item and user recommendation graphs from reusable components. Validate connections before publishing, review version history and try the new Web Demo on desktop or mobile.
 <!-- /openrec:release -->
 
-Open [Web Demo](http://127.0.0.1:12345), select a user, open a movie and refresh the recommendation
-list. In the [console](http://127.0.0.1:8095), follow the same request path through the serving
-graph. Look for candidates retrieved from click history, popular items and text search.
-
-![OpenRec Web Demo with movie recommendations and feedback controls](https://raw.githubusercontent.com/open-rec/.github/master/profile/images/rec_web_demo.png)
+On the host running OpenRec, open the [demo](http://127.0.0.1:12345) and try `user_0` in `scene_0`. Compare **For you**,
+**Popular** and **New arrivals**. Open the [console](http://127.0.0.1:8095) to inspect the
+user's events, or [send a request](https://github.com/open-rec/openrec/blob/master/docs/first-request.md) from your application.
+On a phone, use the host's address on the same trusted network in place of
+`127.0.0.1`. Keep the console private. [Stop the demo and keep your data](https://github.com/open-rec/openrec/blob/master/docs/first-request.md#stop-the-demo).
 
 ## Choose a deployment
 
-| | [Standalone](https://github.com/open-rec/openrec/tree/master/standalone) | [Cluster](https://github.com/open-rec/openrec/tree/master/cluster) |
+Start with **Standalone** to test an API or inspect a list on one machine.
+Choose **Cluster** for streaming features, training and online scoring.
+Both modes use the [same API](https://github.com/open-rec/rec-server/blob/master/docs/api.md).
+The commands below apply from v0.2.7 onward. For an earlier tag, follow its own quick start.
+
+| | [Standalone](architecture.md#standalone-architecture) | [Cluster](architecture.md#cluster-architecture) |
 |---|---|---|
-| Try this first | Send feedback and inspect the next request | Publish a new retrieval index or roll back a model |
-| Feedback | Direct writes to Redis | Kafka and streaming jobs update Redis and retain history |
-| Retrieval | Load local tables into Elasticsearch | Airflow schedules Spark jobs and the console switches active indexes |
-| Ranking | Model scoring bypassed by default | Serve LR, FM or LightGBM models through rank-engine |
-| Operations | Graph editor, entity lookup and monitoring | Adds workflow, analytics, index and model management |
+| Start from the repository root | `./deploy/start.sh standalone` | `./deploy/start.sh cluster` |
+| Feedback and retrieval | Direct Redis writes and Elasticsearch snapshots | Kafka, streaming features, scheduled snapshots and live updates for New arrivals |
+| Ranking | Bypassed by default | Score items or users with LR, FM or LightGBM |
+| Experiments | Edit graphs and check routing with in-memory reports | Attribute feedback from recorded events and compare experiment revisions |
+| Operations | SQLite state, entity lookup and monitoring | Shared PostgreSQL metadata, Airflow, index and model rollback, optional application replicas |
 
-Both modes use the same application API. Use the Compose cluster as an integration environment.
-Keep sample credentials and development ports on a trusted network.
+[Deployment guide](https://github.com/open-rec/openrec/blob/master/docs/deployment.md#deployment-modes) · [Availability and recovery](https://github.com/open-rec/openrec/blob/master/docs/reliability.md)
 
-[Architecture](https://github.com/open-rec/.github/blob/master/profile/architecture.md) · [Console tour and studies](https://github.com/open-rec/.github/blob/master/docs/tour.md) · [Community](https://github.com/open-rec/.github#openrec-community)
+## Explore the code
 
-## Find the code
-
-| I want to… | Start here |
+| Goal | Start here |
 |---|---|
-| Install OpenRec or reproduce a release | [openrec](https://github.com/open-rec/openrec) · [bigdata-platform](https://github.com/open-rec/bigdata-platform) |
-| Integrate an application | [Java, Go and Python SDKs](https://github.com/open-rec/sdk) · [HTTP API](https://github.com/open-rec/rec-server#api) |
-| Change candidate retrieval, filtering or scoring | [rec-server](https://github.com/open-rec/rec-server) · [rank-engine](https://github.com/open-rec/rank-engine) |
-| Build features and train models | [data-processor](https://github.com/open-rec/data-processor) · [rec-algorithm](https://github.com/open-rec/rec-algorithm) · [model](https://github.com/open-rec/openrec/tree/master/model) |
-| Operate the system | [rec-console](https://github.com/open-rec/rec-console) |
-| Reproduce offline research | [experiments](https://github.com/open-rec/experiments) |
+| Deploy the system or start individual services | [OpenRec distribution](https://github.com/open-rec/openrec) · [Infrastructure](https://github.com/open-rec/bigdata-platform) |
+| Integrate an application | [Java, Go and Python SDKs](https://github.com/open-rec/sdk) · [HTTP API](https://github.com/open-rec/rec-server/blob/master/docs/api.md) |
+| Reuse retrieval nodes and compare two strategies | [Serving graphs](https://github.com/open-rec/rec-server/blob/master/docs/graphs.md) · [A/B console](https://github.com/open-rec/rec-console/blob/master/docs/experiments.md) |
+| Build features, train models and score candidates | [Streaming](https://github.com/open-rec/data-processor) · [Algorithms and Spark jobs](https://github.com/open-rec/rec-algorithm) · [Feature catalog and models](https://github.com/open-rec/openrec/tree/master/model) · [Rank engine](https://github.com/open-rec/rank-engine) |
+| Reproduce a study or test an end-to-end change | [Experiments](https://github.com/open-rec/experiments) · [Evaluation](https://github.com/open-rec/openrec/tree/master/evaluation) · [Benchmark](https://github.com/open-rec/openrec/tree/master/benchmark) · [Autotest](https://github.com/open-rec/openrec/tree/master/autotest) |
 
-[Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a) · [Show your project](https://github.com/orgs/open-rec/discussions/13) · [Report a bug](https://github.com/open-rec/.github/blob/master/SUPPORT.md) · [Contribute](https://github.com/open-rec/.github/blob/master/CONTRIBUTING.md) · [Security](https://github.com/open-rec/.github/blob/master/SECURITY.md)
+[Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a) · [Show your project](https://github.com/orgs/open-rec/discussions/13) · [Report a bug](https://github.com/open-rec/.github/blob/master/SUPPORT.md) · [Contribute](https://github.com/open-rec/.github/blob/master/CONTRIBUTING.md) · [Security](https://github.com/open-rec/.github/blob/master/SECURITY.md) · [Apache 2.0](https://github.com/open-rec/openrec/blob/master/LICENSE)

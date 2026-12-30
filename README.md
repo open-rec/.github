@@ -2,9 +2,11 @@
 
 [Project overview](profile/README.md) · [中文介绍](profile/README.zh-CN.md) · [Quick start](https://github.com/open-rec/openrec#quick-start) · [Deployment diagrams](profile/architecture.md)
 
-OpenRec is an open-source recommendation system for items and users. Start with the
-[movie demo](https://github.com/open-rec/openrec#quick-start), then
-[introduce your project](https://github.com/orgs/open-rec/discussions/13) in English or Chinese.
+OpenRec serves recommendations for items and users. Follow one recommendation from
+the desktop or mobile demo through retrieval, ranking and A/B attribution in the
+[product tour](docs/tour.md) or [中文导览](docs/tour.zh-CN.md).
+
+[Choose a deployment](https://github.com/open-rec/openrec/blob/master/docs/deployment.md) · [Connect an SDK](https://github.com/open-rec/sdk) · [Introduce your project](https://github.com/orgs/open-rec/discussions/13)
 
 ## Get involved
 
@@ -17,4 +19,4 @@ OpenRec is an open-source recommendation system for items and users. Start with 
 | Submit a change | [Contribution guide](CONTRIBUTING.md) · [Pull request template](PULL_REQUEST_TEMPLATE.md) |
 | Report a vulnerability or conduct concern | [Security policy](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) |
 
-[English tour](docs/tour.md) · [中文导览](docs/tour.zh-CN.md) · [Maintain the organization homepage](docs/maintainers.md)
+[Maintain the organization homepage](docs/maintainers.md)
