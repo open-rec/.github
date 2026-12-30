@@ -5,27 +5,35 @@ OpenRec 支持**物品推荐和用户推荐**。点开一条推荐，查看哪�
 [快速启动](https://github.com/open-rec/openrec#quick-start) · [产品导览](../docs/tour.zh-CN.md) · [部署架构](architecture.md) · [社区讨论](https://github.com/orgs/open-rec/discussions) · [English](README.md)
 
 <p align="center">
-  <a href="images/rec_web_demo.png"><img width="75%" src="images/rec_web_demo.png" alt="桌面端推荐卡片、召回来源与行为统计"></a>
-  <a href="images/rec_web_mobile.png"><img width="23%" src="images/rec_web_mobile.png" alt="手机端推荐列表、行为与设置入口"></a>
+  <a href="images/demo_en.png"><img width="75%" src="images/demo_en.png" alt="桌面端推荐卡片、召回来源与行为统计"></a>
+  <a href="images/mobile_en.png"><img width="23%" src="images/mobile_en.png" alt="手机端推荐列表、行为与设置入口"></a>
 </p>
 
-[Web Demo](https://github.com/open-rec/openrec/tree/master/web) · 同一份 Standalone 推荐列表的桌面和手机视图，截自 v0.2.7 验收环境。
+[Web Demo](https://github.com/open-rec/openrec/tree/master/web) · 上图展示 v0.2.8 的桌面和手机界面，可切换为中文。
+
+**v0.2.8** · [浏览推荐与解释](images/web-demo.gif) · [比较两个召回节点](images/serving-graph.gif)
+
+Web Demo 和控制台可跟随浏览器语言，也可以手动切换中英文。新版体验包内置示例模型和预编译 Java 程序，两种模式共用一个工作区。
 
 ## 运行稳定版
 
-在 Linux 开发机上准备一个空目录，安装 Git、Bash、Docker Compose v2、JDK 21、Maven 3.9+、Python 3、curl 和 rsync。默认示例使用 CPU。
+在 Linux x86-64 主机上准备空目录，安装 Docker Engine、Compose v2.20+、Bash、Python 3.10+、curl、GNU coreutils、tar 和 gzip。Docker 会用工作区中的源码构建 OpenRec 服务，首次启动需要下载基础镜像和依赖。请先核对[主机要求](https://github.com/open-rec/openrec/blob/v0.2.8/docs/workspace.md)。
 
 <!-- openrec:release -->
 ```bash
-git clone --branch v0.2.7 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
-cd openrec-workspace/openrec
-./scripts/release/checkout-components.sh
-./deploy/start.sh standalone
+name=openrec-workspace-0.2.8
+base=https://github.com/open-rec/openrec/releases/download/v0.2.8
+curl -fLO "$base/$name.tar.gz" &&
+  curl -fLO "$base/$name.sha256" &&
+  sha256sum --check "$name.sha256" &&
+  tar -xzf "$name.tar.gz" &&
+  cd "$name" &&
+  ./start.sh standalone
 ```
 
-**[v0.2.7](https://github.com/open-rec/openrec/releases/tag/v0.2.7)** · [验证记录](https://github.com/open-rec/openrec/blob/v0.2.7/release/VALIDATION.md)
+**[v0.2.8](https://github.com/open-rec/openrec/releases/tag/v0.2.8)** · [验证记录](https://github.com/open-rec/openrec/blob/v0.2.8/release/VALIDATION.md)
 
-从组件库搭建物品和用户推荐图，发布前校验上下游依赖，发布后查看版本历史。新版 Web Demo 支持桌面和手机浏览。
+两种部署模式共用一个体验包，内置预编译应用和示例模型。启动前自动检查环境，Web Demo 与控制台支持中英文切换。
 <!-- /openrec:release -->
 
 在运行 OpenRec 的主机上打开 [Web Demo](http://127.0.0.1:12345)，选择用户 `user_0` 和场景 `scene_0`，对比「猜你喜欢」「热门推荐」「新品推荐」。在[控制台](http://127.0.0.1:8095)查看用户行为，或从自己的应用[发送第一次请求](https://github.com/open-rec/openrec/blob/master/docs/first-request.md)。
@@ -34,11 +42,11 @@ cd openrec-workspace/openrec
 
 ## 选择部署模式
 
-在本机接入 API 或验证推荐列表，先选 **Standalone**。需要实时特征、训练和在线打分时，选择 **Cluster**。两种模式共用推荐 API。下表命令适用于 v0.2.7 起的源码，旧版本请使用对应标签中的快速启动命令。
+在本机接入 API 或验证推荐列表，先选 **Standalone**。需要实时特征、训练和在线打分时，选择 **Cluster**。两种模式共用推荐 API。切换到 Cluster 前，先运行 `./stop.sh standalone --with-storage` 停止单机服务并保留数据。
 
 | | [Standalone 单机模式](architecture.md#standalone-architecture) | [Cluster 集群模式](architecture.md#cluster-architecture) |
 |---|---|---|
-| 从发行仓库根目录启动 | `./deploy/start.sh standalone` | `./deploy/start.sh cluster` |
+| 从体验包解压目录启动 | `./start.sh standalone` | `./start.sh cluster` |
 | 反馈与召回 | 直写 Redis，召回读取 Elasticsearch 快照 | Kafka 接入、实时特征、定时快照与新品实时更新 |
 | 模型排序 | 默认跳过 | 使用 LR、FM 或 LightGBM 为物品或用户打分 |
 | 在线实验 | 编辑执行图、验证分流，用内存报表排查问题 | 基于历史事件进行反馈归因，对比不同实验修订 |

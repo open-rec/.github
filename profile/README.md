@@ -7,28 +7,37 @@ measure how the new strategy affects clicks in an online A/B experiment.
 [Quick start](https://github.com/open-rec/openrec#quick-start) · [Product tour](../docs/tour.md) · [Architecture](architecture.md) · [Discussions](https://github.com/orgs/open-rec/discussions) · [简体中文](README.zh-CN.md)
 
 <p align="center">
-  <a href="images/rec_web_demo.png"><img width="75%" src="images/rec_web_demo.png" alt="Desktop Web Demo with feedback counts, retrieval channels and item cards"></a>
-  <a href="images/rec_web_mobile.png"><img width="23%" src="images/rec_web_mobile.png" alt="Mobile Web Demo with recommendation, activity and settings tabs"></a>
+  <a href="images/demo_en.png"><img width="75%" src="images/demo_en.png" alt="Desktop Web Demo with feedback counts, retrieval channels and item cards"></a>
+  <a href="images/mobile_en.png"><img width="23%" src="images/mobile_en.png" alt="Mobile Web Demo with recommendation, activity and settings tabs"></a>
 </p>
 
-[Web Demo](https://github.com/open-rec/openrec/tree/master/web) · The same Standalone list on desktop and phone, captured during v0.2.7 testing.
+[Web Demo](https://github.com/open-rec/openrec/tree/master/web) · **v0.2.8** · [Watch a recommendation](images/web-demo.gif) · [Inspect two retrieval nodes](images/serving-graph.gif)
+
+The demo and console follow your browser language. Switch between English and Simplified Chinese at any time. The new workspace includes the sample model and prebuilt Java applications for both deployment modes.
 
 ## Run the stable release
 
-Start in an empty directory on Linux with Git, Bash, Docker Compose v2, JDK 21,
-Maven 3.9+, Python 3, curl and rsync. The sample runs on CPU.
+Use an empty directory on Linux x86-64 with Docker Engine, Compose v2.20+,
+Bash, Python 3.10+, curl, GNU coreutils, tar and gzip. Check the
+[host requirements](https://github.com/open-rec/openrec/blob/v0.2.8/docs/workspace.md)
+before starting. Docker builds OpenRec services from the included sources
+and downloads base images and dependencies on first use.
 
 <!-- openrec:release -->
 ```bash
-git clone --branch v0.2.7 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
-cd openrec-workspace/openrec
-./scripts/release/checkout-components.sh
-./deploy/start.sh standalone
+name=openrec-workspace-0.2.8
+base=https://github.com/open-rec/openrec/releases/download/v0.2.8
+curl -fLO "$base/$name.tar.gz" &&
+  curl -fLO "$base/$name.sha256" &&
+  sha256sum --check "$name.sha256" &&
+  tar -xzf "$name.tar.gz" &&
+  cd "$name" &&
+  ./start.sh standalone
 ```
 
-**[v0.2.7](https://github.com/open-rec/openrec/releases/tag/v0.2.7)** · [Validation](https://github.com/open-rec/openrec/blob/v0.2.7/release/VALIDATION.md)
+**[v0.2.8](https://github.com/open-rec/openrec/releases/tag/v0.2.8)** · [Validation](https://github.com/open-rec/openrec/blob/v0.2.8/release/VALIDATION.md)
 
-Build item and user recommendation graphs from reusable components. Validate connections before publishing, review version history and try the new Web Demo on desktop or mobile.
+Try Standalone or Cluster from one workspace with prebuilt applications and a sample model. Check the host before startup and explore the Web Demo and console in English or Simplified Chinese.
 <!-- /openrec:release -->
 
 On the host running OpenRec, open the [demo](http://127.0.0.1:12345) and try `user_0` in `scene_0`. Compare **For you**,
@@ -42,11 +51,11 @@ On a phone, use the host's address on the same trusted network in place of
 Start with **Standalone** to test an API or inspect a list on one machine.
 Choose **Cluster** for streaming features, training and online scoring.
 Both modes use the [same API](https://github.com/open-rec/rec-server/blob/master/docs/api.md).
-The commands below apply from v0.2.7 onward. For an earlier tag, follow its own quick start.
+Stop Standalone with `./stop.sh standalone --with-storage` before starting Cluster.
 
 | | [Standalone](architecture.md#standalone-architecture) | [Cluster](architecture.md#cluster-architecture) |
 |---|---|---|
-| Start from the repository root | `./deploy/start.sh standalone` | `./deploy/start.sh cluster` |
+| Start from the extracted workspace | `./start.sh standalone` | `./start.sh cluster` |
 | Feedback and retrieval | Direct Redis writes and Elasticsearch snapshots | Kafka, streaming features, scheduled snapshots and live updates for New arrivals |
 | Ranking | Bypassed by default | Score items or users with LR, FM or LightGBM |
 | Experiments | Edit graphs and check routing with in-memory reports | Attribute feedback from recorded events and compare experiment revisions |

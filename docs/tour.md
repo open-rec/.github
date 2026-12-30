@@ -3,27 +3,29 @@
 [Home](../profile/README.md) · [中文导览](tour.zh-CN.md) · [Run the sample](https://github.com/open-rec/openrec#quick-start) · [Deployment diagrams](../profile/architecture.md)
 
 The sample has 10,000 users, 10,000 items and 143,488 events. The screenshots show
-the v0.2.7 interface using sample data. Try the first three steps in Standalone.
+v0.2.7 with sample data. The English demo and graph recordings show v0.2.8. Try the first three steps in Standalone.
 Use Cluster for scheduled jobs, online scoring and reports built from event history.
 
 ## 1. Find out why a card appeared
 
 In the [Web Demo](http://127.0.0.1:12345), select `user_0` and `scene_0`.
-On **For you** (猜你喜欢), open **推荐解释** to see the retrieval channels and any
+On **For you**, open **Why this item?** to see the retrieval channels and any
 ranking score. Open the item, explore related results and go back. The original
-list and scroll position are restored. On a phone, use **设置** to change the
-user and **行为** to inspect feedback.
+list and scroll position are restored. On a phone, use **Settings** to change the
+user and **Activity** to inspect feedback.
 
-In [rec-console](http://127.0.0.1:8095), open **实体排查** to look up the same user,
+In [rec-console](http://127.0.0.1:8095), open **Entity lookup** to look up the same user,
 item or recent event. [Demo controls](https://github.com/open-rec/openrec/tree/master/web) · [Entity lookup](https://github.com/open-rec/rec-console/blob/master/docs/diagnostics.md)
+
+![Open a recommendation explanation, view related items and compare feeds](../profile/images/web-demo.gif)
 
 ## 2. Try a second retrieval strategy
 
-Open **在线AB实验 → Runtime 方案 → 物品推荐**. The default graph already uses the
+Open **Online A/B tests → Runtimes → Item recommendations**. The default graph already uses the
 same item-to-item component twice. Select `item_cf_i2i` and `content_i2i` in turn
 to compare their tables.
 
-![Item graph with two instances of the item-to-item component and the selected node's settings](../profile/images/ab_console.png)
+![Item graph with two instances of the item-to-item component and the selected node's settings](../profile/images/serving-graph.gif)
 
 Create a separate Runtime from the default graph. Copy `content_i2i`, give the
 copy a unique node and channel name, and lower its candidate limit. Keep the
@@ -33,13 +35,13 @@ Validate the draft on rec-server, publish it and enable the Runtime.
 
 ## 3. Check routing and attribution
 
-- In **实验管理**, start with the same Runtime in both groups for an A/A check.
-  Preview assignments in **路由与流量**. Random assignment applies to eligible
+- In **Experiments**, start with the same Runtime in both groups for an A/A check.
+  Preview assignments in **Routing and traffic**. Random assignment applies to eligible
   **For you** item requests. Popular, New arrivals and user recommendations stay outside the test.
-- Keep **跟随线上** selected in the demo. Let a card remain at least half visible
+- Keep **Live routing** selected in the demo. Let a card remain at least half visible
   for a second, then click it. Selecting an explicit `ab_id` and group is a
   read-only preview that leaves assignment, exposure and feedback unchanged.
-- Open **效果报表** and compute the report. Compare the share of assigned users
+- Open **Results** and compute the report. Compare the share of assigned users
   who clicked their first list, then inspect missing events, sample balance and P99.
   Standalone keeps diagnostic observations in memory. In Cluster, allow time for
   the decision and feedback streams to reach Hive.
@@ -56,7 +58,7 @@ Validate the draft on rec-server, publish it and enable the Runtime.
 | Inspect item and user schedules, dependencies and task logs. | Check the document count and preview a list before switching back to a retained version. |
 | **[Train and deploy](https://github.com/open-rec/rec-console/blob/master/docs/models.md)** | **[Check service health](https://github.com/open-rec/rec-console/blob/master/docs/monitoring.md)** |
 | ![Item ranking training and feature selection](../profile/images/rank_console.png) | ![Prometheus targets, throughput and latency in Grafana](../profile/images/monitor_console.png) |
-| Choose an item or user target, select features and train LR, FM or LightGBM. Deployment is a separate action. | Inspect per-Runtime traffic and latency. In 数据分析, export daily business metrics by scene and UTC date. |
+| Choose an item or user target, select features and train LR, FM or LightGBM. Deployment is a separate action. | Inspect per-Runtime traffic and latency. In **Analytics**, export daily business metrics by scene and UTC date. |
 
 ## 5. Reproduce and measure a change
 
